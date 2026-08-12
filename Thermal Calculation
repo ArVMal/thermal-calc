@@ -1,0 +1,52 @@
+% Heat load calc ----------------------------------------------------------
+
+% Params
+current_ss = 105;       % Steady state current through pack
+cells_parallel = 21;      % 21p90s for pack
+num_cells = 126;          % Cells in a module
+cell_res = 0.035;         % Internal resistance of a cell, datasheet says 
+                          % internal impedance at 1kHz is 35mOhms so
+                          % approximated resistance from that
+
+% Q = N * ((I^2)*R) 
+heat_load = (current_ss / cells_parallel)^2 * cell_res * num_cells; 
+
+% Thermal transfer calc ---------------------------------------------------
+% Layer 1: Thermal pad (BERGQUIST GAP PAD TGP HC3000)
+k1 = 1.5;                 % W/m·K
+x1 = 3.5e-3;                % thickness in meters (3 mm)
+
+% Layer 2: Cold plate
+k2 = 120;                 % W/m·K % THIS VALUE MIGHT BE CLOSER TO 150-200
+                          % ACCORDING TO THE DATASHEET. THE MATERIAL IS 
+                          % AL 3000/AL 6000
+                          % Minimum heat conductivity at 20C assumed here
+x2 = 1.14e-3;             % thickness in meters (1.14 mm)
+
+% Cross-sectional area
+% Calculated by taking the area of the bottom of a submodule,
+% removing area of the mounting tabs from the steel frame
+% and multiplying it by 2 to get area of the module
+A = 65911.28e-6;          % mm^2 to m^2
+
+
+% Temperature difference
+dT = 5;                   % °C (same as K)
+
+% Thermal resistances
+R1 = x1 / (k1 * A);
+R2 = x2 / (k2 * A);
+
+% Total resistance
+R_total = R1 + R2;
+
+% Heat transfer rate
+Q = dT / R_total;
+
+% Display results
+fprintf('Thermal Resistance (Pad): %.6f K/W\n', R1);
+fprintf('Thermal Resistance (Cold Plate): %.6f K/W\n', R2);
+fprintf('Total Thermal Resistance: %.6f K/W\n', R_total);
+fprintf('Heat Transfer Rate: %.2f W\n', Q);
+
+fprintf('Heat load of 1 module: %.6f W\n', heat_load);
