@@ -1,1 +1,1 @@
-This repository is a collection of all code I have written relating to battery design and integration.
+This repository contains code to calculate the heat generation and the heat transfer rate of University of Waterloo's battery modules, for the Battery Workforce Challenge competition (ended in May 2026).
